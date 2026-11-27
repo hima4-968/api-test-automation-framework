@@ -1,16 +1,19 @@
 package com.apiframework.data;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.apiframework.models.request.Booking;
 import com.apiframework.models.request.BookingDates;
 import com.apiframework.models.request.CreateUserRequest;
+import com.apiframework.models.request.Pet;
 
 import net.datafaker.Faker;
 
 public final class DataFactory {
 
-	private static final Faker FAKER = new Faker(); 
+	private static final Faker FAKER = new Faker();
 
 	private DataFactory() {
 		// only static methods: no objects needed
@@ -43,5 +46,37 @@ public final class DataFactory {
 		user.setGender(FAKER.options().option("male", "female"));
 		user.setStatus("active");
 		return user;
+	}
+
+	public static Pet randomPet() {
+
+		Pet.Category dogs = new Pet.Category();
+		dogs.setId(FAKER.number().numberBetween(1, 100));
+		dogs.setName(FAKER.options().option("Dogs", "Cats", "Birds"));
+
+		Pet.Tag friendly = new Pet.Tag();
+		friendly.setId(FAKER.number().numberBetween(1, 10));
+		friendly.setName(FAKER.options().option("friendly", "playful"));
+
+		Pet.Tag vaccinated = new Pet.Tag();
+		vaccinated.setId(FAKER.number().numberBetween(1, 10));
+		vaccinated.setName(FAKER.options().option("vaccinated", "trained"));
+
+		List<Pet.Tag> tags = new ArrayList<>();
+		tags.add(friendly);
+		tags.add(vaccinated);
+
+		List<String> photoUrls = new ArrayList<>();
+		photoUrls.add(FAKER.internet().image());
+
+		Pet pet = new Pet();
+		pet.setId(FAKER.number().numberBetween(1_000_000_000L, 9_999_999_999L));
+		pet.setCategory(dogs);
+		pet.setName(FAKER.name().fullName());
+		pet.setPhotoUrls(photoUrls);
+		pet.setTags(tags);
+		pet.setStatus(FAKER.options().option("available", "pending", "sold"));
+
+		return pet;
 	}
 }
