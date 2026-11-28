@@ -1,0 +1,8 @@
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <{{op}} xmlns="http://tempuri.org/">
+      <intA>{{a}}</intA>
+      <intB>{{b}}</intB>
+    </{{op}}>
+  </soap:Body>
+</soap:Envelope>
