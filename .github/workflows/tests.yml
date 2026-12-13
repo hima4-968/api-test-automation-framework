@@ -6,6 +6,7 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:          # adds a "Run workflow" button to run it manually
+    timeout-minutes: 15  
 
 jobs:
   test:
