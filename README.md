@@ -1,8 +1,9 @@
+markdown
 # API Test Automation Framework
 
 ![API Tests](https://github.com/hima4-968/api-test-automation-framework/actions/workflows/tests.yml/badge.svg)
 
-A layered API test automation framework in **Java + RestAssured + TestNG**, covering **five public APIs**: REST and SOAP, three different auth styles, JSON, XML and multipart. It also includes a full **end-to-end e-commerce journey**. The suite runs on every push in **GitHub Actions**, with **Allure** reports.
+A layered API test automation framework in **Java + RestAssured + TestNG**, covering **five public APIs**: REST and SOAP, three different auth styles, JSON, XML and multipart. It also includes a full **end-to-end e-commerce journey**. The suite runs on every push in **GitHub Actions**, with **Allure** reports. It also ships **TestForge**, a GitHub Copilot agent that writes new tests following the framework's rules.
 
 > This project shows how I approach test automation: clear architecture, deliberate test design, data that never collides, secrets kept out of the repo, and real defects found and documented along the way.
 
@@ -17,6 +18,7 @@ A layered API test automation framework in **Java + RestAssured + TestNG**, cove
 - **Test design**: positive, negative, data-driven (`@DataProvider`), JSON-schema contract checks and boundary cases
 - **CI**: GitHub Actions with the Maven Wrapper, Temurin JDK 25, secrets management, HTTP timeouts and a job timeout
 - **Reporting**: Allure dashboard with every request and response attached, locally and in CI
+- **TestForge** 🔨: a GitHub Copilot agent that turns an endpoint description into framework-compliant tests, then compiles, self-corrects, runs smoke and asks before pushing (see [docs/TESTFORGE.md](docs/TESTFORGE.md))
 - **Real findings**: 14 defects and documentation gaps discovered while testing (see [Findings](#findings))
 
 ---
@@ -32,6 +34,7 @@ A layered API test automation framework in **Java + RestAssured + TestNG**, cove
 | Test data | DataFaker |
 | Contract checks | JSON Schema Validator |
 | Reporting | Allure (TestNG listener + RestAssured filter) |
+| AI assistance | GitHub Copilot (Agent mode) with repository instructions |
 | Build | Maven + Maven Wrapper |
 | CI | GitHub Actions |
 
@@ -80,6 +83,14 @@ src/test/resources/
 ├── schemas/            JSON schemas for contract tests
 ├── soap/               Parameterized SOAP envelope template
 └── files/              Upload fixtures
+
+.github/
+├── workflows/tests.yml           CI pipeline
+├── copilot-instructions.md       Framework rulebook for GitHub Copilot (used by TestForge)
+├── agents/testforge.agent.md     TestForge persona (Copilot agents dropdown)
+└── prompts/testforge.prompt.md   TestForge workflow
+
+docs/TESTFORGE.md                 TestForge user guide
 ```
 
 ---
@@ -99,6 +110,7 @@ src/test/resources/
 | **Secrets only in environment variables / CI secrets** | No credentials in the repo or its history |
 | **Global HTTP timeouts + CI job timeout** | An unresponsive third-party API fails fast and is named, instead of hanging the pipeline |
 | **Global Allure filter** | Every request and response is attached to the report, so failures can be diagnosed without rerunning |
+| **Framework rules written down for AI** (`copilot-instructions.md`) | Generated tests follow the same architecture, naming and guardrails as hand-written ones, and stay reviewable |
 | **Maven Wrapper committed** | The same Maven version on every machine, including CI |
 
 ---
@@ -150,6 +162,28 @@ Settings can be overridden at runtime, e.g. `-Dbooker.baseUrl=https://...`.
 
 ---
 
+## TestForge: AI test-writing agent 🔨
+
+TestForge is a **GitHub Copilot agent configuration** (VS Code and IntelliJ, Agent mode). You describe an endpoint, and it produces tests that follow this framework's rules.
+
+**Start it:** open Copilot Chat in **Agent** mode and type `activate TestForge` (or `/TestForge`, or pick **TestForge** in the agents dropdown in VS Code).
+
+**Workflow:**
+1. **Intake**: asks for the API, method + path, body, auth, a sample response and the coverage wanted
+2. **Plan**: lists every file and test, then waits for approval
+3. **Build**: Routes → models → DataFactory → client → tests, reusing existing code and the per-API naming rules
+4. **Compile and run** the new tests, classifying and fixing failures (max 3 attempts)
+5. **Run smoke** every time, which must stay green
+6. **Report and ask**: files, findings and `git status`, then pushes only after an explicit "yes"
+
+**Guardrails:** it never weakens or deletes assertions to pass, reports API behaviour that differs from the docs as a finding, never hardcodes environment ids, never prints or commits secrets, and never pushes without approval.
+
+**Status:** trialled on a new API (JSONPlaceholder). The trial led to a new per-API naming rule; further evaluation is ongoing.
+
+Details: [docs/TESTFORGE.md](docs/TESTFORGE.md) · Rules: [.github/copilot-instructions.md](.github/copilot-instructions.md) · Workflow: [.github/prompts/testforge.prompt.md](.github/prompts/testforge.prompt.md) · Persona: [.github/agents/testforge.agent.md](.github/agents/testforge.agent.md)
+
+---
+
 ## Findings
 
 Defects and documentation gaps found while building this suite.
@@ -177,26 +211,3 @@ Defects and documentation gaps found while building this suite.
 
 ### Process
 - A journey test **without assertions passed while checkout returned 422** (a false positive) → assertions now cover status, invoice number format, total and billing data
-
----
-
-## Roadmap
-
-- [x] Allure reporting with request/response attachments
-- [ ] Publish the Allure report to GitHub Pages on every run
-- [ ] Retry policy for transient 5xx from third-party demo APIs
-- [ ] Separate CI job for third-party-dependent suites so they cannot block the build
-- [ ] AI test-writing agent: generate framework-compliant tests from a request/response pair
-
----
-
-## TestForge Copilot workflow
-
-This repository includes a framework-aware TestForge setup for VS Code Copilot:
-
-- Select **TestForge** from the Copilot agent picker.
-- Run `/TestForge` for the 8-step workflow that adds or improves API test coverage.
-- Review [.github/copilot-instructions.md](.github/copilot-instructions.md) for repository-wide rules.
-- See [docs/TESTFORGE.md](docs/TESTFORGE.md) for usage, commands and safety gates.
-
-TestForge plans changes, waits for approval before editing, runs targeted tests and smoke coverage when shared files change, and requires explicit approval before commit or push.
