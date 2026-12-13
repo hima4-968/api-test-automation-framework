@@ -187,3 +187,16 @@ Defects and documentation gaps found while building this suite.
 - [ ] Retry policy for transient 5xx from third-party demo APIs
 - [ ] Separate CI job for third-party-dependent suites so they cannot block the build
 - [ ] AI test-writing agent: generate framework-compliant tests from a request/response pair
+
+---
+
+## TestForge Copilot workflow
+
+This repository includes a framework-aware TestForge setup for VS Code Copilot:
+
+- Select **TestForge** from the Copilot agent picker.
+- Run `/TestForge` for the 8-step workflow that adds or improves API test coverage.
+- Review [.github/copilot-instructions.md](.github/copilot-instructions.md) for repository-wide rules.
+- See [docs/TESTFORGE.md](docs/TESTFORGE.md) for usage, commands and safety gates.
+
+TestForge plans changes, waits for approval before editing, runs targeted tests and smoke coverage when shared files change, and requires explicit approval before commit or push.
