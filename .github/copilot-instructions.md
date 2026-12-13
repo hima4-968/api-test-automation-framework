@@ -64,8 +64,18 @@ GoRest tests need the `GOREST_TOKEN` environment variable (check presence only, 
 
 ## Rules for generated code
 
+### Naming and placement by API (so everyone knows which file belongs to which API)
+- Every **new** API gets its own sub-package in each layer, named after the API in lowercase (for example `jsonplaceholder`):
+  - clients: `com.apiframework.clients.<api>` (for example `clients/jsonplaceholder/PostClient.java`)
+  - models: `com.apiframework.models.<api>` (request and response POJOs together; response-only classes end in `Response`)
+  - tests: `com.apiframework.tests.<api>`
+- **Routes** constants always start with the API name: `JSONPLACEHOLDER_POSTS`, `JSONPLACEHOLDER_POST_BY_ID`.
+- **Specs** and **ConfigManager** methods are named after the API: `Specs.jsonPlaceholder()`, `ConfigManager.jsonPlaceholderBaseUrl()`; properties are `<api>.baseUrl`.
+- In **DataFactory**, group methods under a comment per API (`// ===== JSONPlaceholder =====`).
+- **Existing** APIs (Booker, GoRest, Petstore, SOAP, Toolshop) still use the older flat `clients/` and `models.request`/`models.response` packages. For those, keep adding to the existing files and locations. **Never move or rename existing classes** unless the user explicitly asks for that refactor.
+
 ### Routes
-- Add a constant per endpoint, named by meaning: `RESOURCES` for a collection, `RESOURCE_BY_ID` for one item, with an API prefix when needed (`TOOLSHOP_CARTS`, `TOOLSHOP_CART_BY_ID`).
+- Add a constant per endpoint, named `<API>_<RESOURCES>` for a collection and `<API>_<RESOURCE>_BY_ID` for one item (`TOOLSHOP_CARTS`, `TOOLSHOP_CART_BY_ID`, `JSONPLACEHOLDER_POSTS`). Existing unprefixed constants (`BOOKINGS`, `USERS`, `PETS`, …) stay as they are unless the user asks for a rename.
 - Path parameters use braces: `"/carts/{cartId}"`. The placeholder name must **exactly** match the `.pathParam("cartId", ...)` name in the client.
 - Never put quotes inside the value (`"/products"`, not `"\"/products\""`).
 
