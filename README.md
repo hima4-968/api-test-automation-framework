@@ -2,7 +2,7 @@
 
 ![API Tests](https://github.com/hima4-968/api-test-automation-framework/actions/workflows/tests.yml/badge.svg)
 
-A layered API test automation framework in **Java + RestAssured + TestNG**, covering **five public APIs**: REST and SOAP, three different auth styles, JSON, XML and multipart. It also includes a full **end-to-end e-commerce journey**. The suite runs on every push in **GitHub Actions**.
+A layered API test automation framework in **Java + RestAssured + TestNG**, covering **five public APIs**: REST and SOAP, three different auth styles, JSON, XML and multipart. It also includes a full **end-to-end e-commerce journey**. The suite runs on every push in **GitHub Actions**, with **Allure** reports.
 
 > This project shows how I approach test automation: clear architecture, deliberate test design, data that never collides, secrets kept out of the repo, and real defects found and documented along the way.
 
@@ -16,6 +16,7 @@ A layered API test automation framework in **Java + RestAssured + TestNG**, cove
 - **End-to-end journey**: register → login → find a product → cart → checkout → invoice, with every id chained from the previous call
 - **Test design**: positive, negative, data-driven (`@DataProvider`), JSON-schema contract checks and boundary cases
 - **CI**: GitHub Actions with the Maven Wrapper, Temurin JDK 25, secrets management, HTTP timeouts and a job timeout
+- **Reporting**: Allure dashboard with every request and response attached, locally and in CI
 - **Real findings**: 14 defects and documentation gaps discovered while testing (see [Findings](#findings))
 
 ---
@@ -30,6 +31,7 @@ A layered API test automation framework in **Java + RestAssured + TestNG**, cove
 | Serialization | Jackson (POJOs, naming strategies) |
 | Test data | DataFaker |
 | Contract checks | JSON Schema Validator |
+| Reporting | Allure (TestNG listener + RestAssured filter) |
 | Build | Maven + Maven Wrapper |
 | CI | GitHub Actions |
 
@@ -62,7 +64,7 @@ models (POJOs) · data (DataFactory) · utils (TemplateLoader)
 src/test/java/com/apiframework/
 ├── config/        ConfigManager: properties file + system-property override + env-var secrets
 ├── routes/        Routes: every endpoint path in one place
-├── specs/         Specs: one RequestSpecification per API, plus global HTTP timeouts
+├── specs/         Specs: one RequestSpecification per API, global HTTP timeouts and the Allure filter
 ├── models/
 │   ├── request/   Request POJOs (Booking, Pet, RegisterRequest, InvoiceRequest, …)
 │   └── response/  Response POJOs only where the shape differs from the request
@@ -73,6 +75,7 @@ src/test/java/com/apiframework/
 
 src/test/resources/
 ├── config.properties   Non-secret settings (base URLs, demo values)
+├── allure.properties   Allure results location
 ├── suites/             smoke.xml · regression.xml
 ├── schemas/            JSON schemas for contract tests
 ├── soap/               Parameterized SOAP envelope template
@@ -95,6 +98,7 @@ src/test/resources/
 | **One parameterized SOAP template + typed client methods** | No XML strings in Java. Tests cannot pass a misspelled operation name |
 | **Secrets only in environment variables / CI secrets** | No credentials in the repo or its history |
 | **Global HTTP timeouts + CI job timeout** | An unresponsive third-party API fails fast and is named, instead of hanging the pipeline |
+| **Global Allure filter** | Every request and response is attached to the report, so failures can be diagnosed without rerunning |
 | **Maven Wrapper committed** | The same Maven version on every machine, including CI |
 
 ---
@@ -122,6 +126,7 @@ export GOREST_TOKEN=your-token          # PowerShell: $env:GOREST_TOKEN = "your-
 ./mvnw clean test                       # full regression   (Windows: .\mvnw.cmd clean test)
 ./mvnw clean test -Dsuite=smoke         # smoke only
 ./mvnw clean test -Dtest=CalculatorTests  # a single class
+./mvnw allure:serve                     # open the Allure report in the browser
 ```
 
 Settings can be overridden at runtime, e.g. `-Dbooker.baseUrl=https://...`.
@@ -136,6 +141,7 @@ Settings can be overridden at runtime, e.g. `-Dbooker.baseUrl=https://...`.
 2. Runs the regression suite through the **Maven Wrapper**
 3. Injects `GOREST_TOKEN` from **GitHub Secrets**
 4. Uploads the Surefire/TestNG reports as an artifact, **even when tests fail**
+5. Builds the **Allure report** and uploads it as an artifact
 
 **What CI surfaced** (that local runs had hidden):
 - The first run **hung** on an unresponsive API → added connection/socket timeouts and a 15-minute job timeout
@@ -176,7 +182,8 @@ Defects and documentation gaps found while building this suite.
 
 ## Roadmap
 
-- [ ] Allure reporting with request/response attachments
+- [x] Allure reporting with request/response attachments
+- [ ] Publish the Allure report to GitHub Pages on every run
 - [ ] Retry policy for transient 5xx from third-party demo APIs
 - [ ] Separate CI job for third-party-dependent suites so they cannot block the build
 - [ ] AI test-writing agent: generate framework-compliant tests from a request/response pair
