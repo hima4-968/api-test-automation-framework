@@ -29,6 +29,6 @@ public final class Routes {
 	public static final String TOOLSHOP_PRODUCTS = "/products";
 	public static final String TOOLSHOP_CARTS = "/carts";
 	public static final String TOOLSHOP_CART_BY_ID = "/carts/{cartId}";
-	public static final String TOOLSHOP_INVOICES      = "/invoices";               
-	public static final String TOOLSHOP_INVOICE_BY_ID = "/invoices/{invoiceId}"; 
+	public static final String TOOLSHOP_INVOICES = "/invoices";
+	public static final String TOOLSHOP_INVOICE_BY_ID = "/invoices/{invoiceId}";
 }

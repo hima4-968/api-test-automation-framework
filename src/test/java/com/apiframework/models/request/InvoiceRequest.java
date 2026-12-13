@@ -99,6 +99,7 @@ public class InvoiceRequest {
 		public void setBankName(String bankName) {
 			this.bankName = bankName;
 		}
+
 		public String getAccountName() {
 			return accountName;
 		}
