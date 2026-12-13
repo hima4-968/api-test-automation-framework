@@ -1,4 +1,3 @@
-markdown
 # API Test Automation Framework
 
 ![API Tests](https://github.com/hima4-968/api-test-automation-framework/actions/workflows/tests.yml/badge.svg)
@@ -147,7 +146,7 @@ Settings can be overridden at runtime, e.g. `-Dbooker.baseUrl=https://...`.
 
 ## CI
 
-`.github/workflows/tests.yml` runs on every push and pull request to `main`, and on demand:
+`.github/workflows/tests.yml` runs on every push and pull request to `main` that changes code (docs-only changes such as `*.md` and `docs/` are skipped), and on demand:
 
 1. Checks out the code and sets up **Temurin JDK 25** with a Maven cache
 2. Runs the regression suite through the **Maven Wrapper**
