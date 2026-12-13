@@ -46,7 +46,7 @@ public class UserCrudTests {
 		response.then().statusCode(200).body(matchesJsonSchemaInClasspath("schemas/user.json"));
 	}
 
-	@Test(dependsOnMethods = "getUserShouldReturnIdAndcreatedData", description = "Deleting user returns 204")
+	@Test(dependsOnMethods = "getUserShouldMatchSchema", description = "Deleting user returns 204")
 	void deleteUserShouldReturn204() {
 		Response response = userClient.deleteUser(userId);
 		Assert.assertEquals(response.getStatusCode(), 204);
