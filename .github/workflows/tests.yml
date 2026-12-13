@@ -6,11 +6,11 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:          # adds a "Run workflow" button to run it manually
-    timeout-minutes: 15  
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15       # safety net: stop the job if it ever hangs
 
     steps:
       - name: Check out code
@@ -37,3 +37,14 @@ jobs:
         with:
           name: test-reports
           path: target/surefire-reports
+
+      - name: Build Allure report
+        if: always()
+        run: ./mvnw -B allure:report
+
+      - name: Upload Allure report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: target/site/allure-maven-plugin

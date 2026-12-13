@@ -2,6 +2,7 @@ package com.apiframework.specs;
 
 import com.apiframework.config.ConfigManager;
 
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.config.HttpClientConfig;
@@ -55,5 +56,12 @@ public final class Specs {
 				.httpClient(HttpClientConfig.httpClientConfig().setParam("http.connection.timeout", 10_000) // 10 s to
 																											// connect
 						.setParam("http.socket.timeout", 30_000)); // 30 s to wait for an answer
+	}
+
+	static {
+		RestAssured.config = RestAssuredConfig.config().httpClient(HttpClientConfig.httpClientConfig()
+				.setParam("http.connection.timeout", 10_000).setParam("http.socket.timeout", 30_000));
+
+		RestAssured.filters(new AllureRestAssured()); // ← NEW: record every request/response for Allure 📹
 	}
 }
