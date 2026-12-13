@@ -1,5 +1,5 @@
 # API Test Automation Framework
 
-REST and SOAP API test automation with RestAssured, TestNG and Jackson.
+![API Tests](https://github.com/hima4-968/api-test-automation-framework/actions/workflows/tests.yml/badge.svg)
 
-> Work in progress.
+REST and SOAP API test automation with RestAssured, TestNG and Jackson.
