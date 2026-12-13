@@ -3,8 +3,14 @@ name: API Tests
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   pull_request:
     branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:          # adds a "Run workflow" button to run it manually
 
 jobs:
