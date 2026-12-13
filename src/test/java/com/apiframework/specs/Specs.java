@@ -2,7 +2,10 @@ package com.apiframework.specs;
 
 import com.apiframework.config.ConfigManager;
 
+import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
+import io.restassured.config.HttpClientConfig;
+import io.restassured.config.RestAssuredConfig;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 
@@ -45,5 +48,12 @@ public final class Specs {
 	public static RequestSpecification toolshop() {
 		return new RequestSpecBuilder().setBaseUri(ConfigManager.toolshopBaseUrl()).setContentType(ContentType.JSON)
 				.addHeader("Accept", "application/json").build();
+	}
+
+	static {
+		RestAssured.config = RestAssuredConfig.config()
+				.httpClient(HttpClientConfig.httpClientConfig().setParam("http.connection.timeout", 10_000) // 10 s to
+																											// connect
+						.setParam("http.socket.timeout", 30_000)); // 30 s to wait for an answer
 	}
 }
