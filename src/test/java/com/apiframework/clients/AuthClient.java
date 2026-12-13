@@ -1,10 +1,10 @@
 package com.apiframework.clients;
 
+import static io.restassured.RestAssured.given;
+
 import com.apiframework.models.request.AuthRequest;
 import com.apiframework.routes.Routes;
 import com.apiframework.specs.Specs;
-
-import static io.restassured.RestAssured.given;
 
 public class AuthClient {
   

@@ -22,4 +22,13 @@ public final class Routes {
 	public static final String ORDERS = "/store/order";
 	public static final String ORDER_BY_ID = "/store/order/{orderId}";
 	public static final String PET_UPLOAD_IMAGE = "/pet/{petId}/uploadImage";
+
+	// ---------- toolshop ----------
+	public static final String TOOLSHOP_REGISTER = "/users/register";
+	public static final String TOOLSHOP_LOGIN = "/users/login";
+	public static final String TOOLSHOP_PRODUCTS = "/products";
+	public static final String TOOLSHOP_CARTS = "/carts";
+	public static final String TOOLSHOP_CART_BY_ID = "/carts/{cartId}";
+	public static final String TOOLSHOP_INVOICES      = "/invoices";               
+	public static final String TOOLSHOP_INVOICE_BY_ID = "/invoices/{invoiceId}"; 
 }

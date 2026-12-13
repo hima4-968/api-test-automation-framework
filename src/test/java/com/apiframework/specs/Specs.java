@@ -41,4 +41,9 @@ public final class Specs {
 		return new RequestSpecBuilder().setBaseUri(ConfigManager.soapCalculatorUrl())
 				.setContentType("text/xml; charset=utf-8").build();
 	}
+
+	public static RequestSpecification toolshop() {
+		return new RequestSpecBuilder().setBaseUri(ConfigManager.toolshopBaseUrl()).setContentType(ContentType.JSON)
+				.addHeader("Accept", "application/json").build();
+	}
 }

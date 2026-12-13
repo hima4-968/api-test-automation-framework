@@ -7,7 +7,9 @@ import java.util.List;
 import com.apiframework.models.request.Booking;
 import com.apiframework.models.request.BookingDates;
 import com.apiframework.models.request.CreateUserRequest;
+import com.apiframework.models.request.InvoiceRequest;
 import com.apiframework.models.request.Pet;
+import com.apiframework.models.request.RegisterRequest;
 
 import net.datafaker.Faker;
 
@@ -78,5 +80,44 @@ public final class DataFactory {
 		pet.setStatus(FAKER.options().option("available", "pending", "sold"));
 
 		return pet;
+	}
+
+	public static RegisterRequest randomCustomer() {
+		RegisterRequest.Address address = new RegisterRequest.Address();
+		address.setStreet("Adrienne Parkway");
+		address.setHouseNumber("12345");
+		address.setCity("South Travisview");
+		address.setState("Arkansas");
+		address.setCountry("IN");
+		address.setPostalCode("560049");
+
+		RegisterRequest customer = new RegisterRequest();
+		customer.setFirstName(FAKER.name().firstName());
+		customer.setLastName(FAKER.name().lastName());
+		customer.setAddress(address);
+		customer.setPhone(FAKER.number().digits(10));
+		customer.setDob(LocalDate.now().minusYears(30).toString());
+		customer.setPassword("Test@" + FAKER.number().digits(6));
+		customer.setEmail("test" + "." + System.currentTimeMillis() + "@mail.com");
+
+		return customer;
+	}
+
+	public static InvoiceRequest invoiceFor(RegisterRequest customer, String cartId) {
+		InvoiceRequest.PaymentDetails payment = new InvoiceRequest.PaymentDetails();
+		payment.setAccountName(customer.getFirstName() + " " + customer.getLastName());
+		payment.setAccountNumber(FAKER.number().digits(10));
+		payment.setBankName("Test Bank");
+
+		InvoiceRequest invoice = new InvoiceRequest();
+		invoice.setBillingStreet(customer.getAddress().getStreet());
+		invoice.setBillingCity(customer.getAddress().getCity());
+		invoice.setBillingState(customer.getAddress().getState());
+		invoice.setBillingCountry(customer.getAddress().getCountry());
+		invoice.setBillingPostalCode(customer.getAddress().getPostalCode());
+		invoice.setPaymentMethod("bank-transfer");
+		invoice.setCartId(cartId);
+		invoice.setPaymentDetails(payment);
+		return invoice;
 	}
 }
